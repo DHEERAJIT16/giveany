@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,388 +7,199 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --bg:#f4f1ea; --panel:#fffdf8; --line:#d8d2c4;
-  --text:#1c1c1a; --muted:#5f5c53; --accent:#1f5c4a;
-  --field:#fff; --hover:#ebe6da; --on-accent:#fff;
-  color-scheme:light dark;
+  --bg:#0e0f14; --panel:#171922; --line:#272a37; --text:#eceef5; --muted:#8b90a3;
+  --accent:#7c5cff; --on-accent:#fff; --mine:#7c5cff; --theirs:#212433;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#121413; --panel:#1a1d1b; --line:#2f3532;
-  --text:#e9e6dd; --muted:#a19f95; --accent:#6fbf9f;
-  --field:#121413; --hover:#262b28; --on-accent:#0f1f18;
-}}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);
   font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{width:min(100% - 32px,560px);margin:0 auto;padding:48px 0 32px}
-header{padding-bottom:24px;margin-bottom:32px;border-bottom:1px solid var(--line)}
-.logo{font:700 32px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.04em}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:28px;margin-bottom:20px}
-h2{font-size:20px;line-height:1.3;margin:0 0 8px}
-p{color:var(--muted);font-size:14px;line-height:1.6;margin:0}
-input,select,button{display:block;width:100%;padding:12px 14px;margin-top:12px;border:1px solid var(--line);
-  border-radius:6px;background:var(--field);color:var(--text);font:inherit;text-align:left}
-button{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;cursor:pointer}
-button:hover{filter:brightness(1.12)}
-button.secondary{background:transparent;color:var(--text);border-color:var(--line)}
-button.secondary:hover{background:var(--hover);filter:none}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.tabs{display:flex;gap:8px;margin-bottom:24px}
-.tabs button{margin:0}
 .hidden{display:none!important}
-.message{min-height:1.5em;margin-top:16px;font-size:14px;color:var(--text)}
-.task{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
-.task input{flex:none;width:20px;height:20px;margin:0;padding:0;accent-color:var(--accent)}
-.task span{flex:1;font-size:15px}
-.small{font-size:12px;letter-spacing:.08em;color:var(--muted)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.row button{display:inline-block;width:auto;margin:0;padding:10px 16px}
-.stat{font-size:28px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
-#streamLabel{margin:4px 0 24px}
-#taskList{margin-bottom:8px}
-#auth{text-align:center}
-main:has(#auth:not(.hidden)) header{text-align:center}
-#auth input,#auth button{text-align:center}
+button,input,textarea{font:inherit;color:inherit}
+input,textarea{width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 18px;background:var(--accent);color:var(--on-accent);font-weight:600}
+button:hover{filter:brightness(1.1)}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+button.ghost:hover{color:var(--text);filter:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* auth */
+#auth{min-height:100%;display:grid;place-items:center;padding:24px}
+.card{width:min(100%,380px);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px 28px}
+.logo{font:700 30px/1 Georgia,serif;letter-spacing:.14em;text-align:center}
+.tag{text-align:center;color:var(--muted);font-size:14px;margin:8px 0 24px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.tabs button{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.tabs button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#authForm input{margin-top:12px}
+#authForm button[type=submit]{width:100%;margin-top:16px}
+#authMsg{min-height:1.5em;margin-top:14px;font-size:14px;color:#ff8a8a;text-align:center}
+.hint{font-size:12px;color:var(--muted);margin:8px 2px 0}
+
+/* chat */
+#chat{height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto;border-inline:1px solid var(--line)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header .logo{font-size:20px}
+header small{display:block;color:var(--muted);font-size:12px;letter-spacing:0}
+header button{padding:8px 14px}
+#list{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.empty{margin:auto;color:var(--muted);text-align:center}
+.msg{max-width:78%;padding:9px 13px;border-radius:16px;background:var(--theirs);border-bottom-left-radius:4px;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.mine{align-self:flex-end;background:var(--mine);color:var(--on-accent);border-radius:16px;border-bottom-right-radius:4px}
+.meta{font-size:12px;color:var(--muted);margin-bottom:2px}
+.mine .meta{color:#ffffffb3}
+.meta b{color:var(--text);font-weight:600}
+.mine .meta b{color:#fff}
+form#composer{display:flex;gap:10px;padding:12px 14px;background:var(--panel);border-top:1px solid var(--line)}
+#msg{resize:none;max-height:140px;margin:0}
+#composer button{align-self:flex-end}
 </style>
 </head>
 <body>
-<main>
-<header>
-  <div class="logo">INVICTUS</div>
-</header>
 
 <section id="auth">
-  <div class="panel">
+  <div class="card">
+    <div class="logo">INVICTUS</div>
+    <p class="tag">One room. Everyone's in.</p>
     <div class="tabs">
-      <button id="loginTab" onclick="showTab('login')">LOGIN</button>
-      <button class="secondary" id="registerTab" onclick="showTab('register')">REGISTER</button>
+      <button type="button" id="tabLogin" class="on">Log in</button>
+      <button type="button" id="tabSignup">Sign up</button>
     </div>
-
-    <div id="loginForm">
-      <input id="loginUsername" placeholder="Username" autocomplete="username">
-      <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
-      <button onclick="login()">Sign in</button>
-    </div>
-
-    <div id="registerForm" class="hidden">
-      <input id="regPasscode" type="password" placeholder="Access passcode">
-      <input id="regUsername" placeholder="Choose username (3–20 characters)" autocomplete="username">
-      <input id="regPassword" type="password" placeholder="Choose password (minimum 8 characters)" autocomplete="new-password">
-      <select id="regStream">
-        <option value="PCM_CS">PCM + Computer Science</option>
-        <option value="PCM_BIO">PCM + Biology</option>
-      </select>
-      <button onclick="register()">Create account</button>
-    </div>
-    <div id="authMessage" class="message" aria-live="polite"></div>
+    <form id="authForm">
+      <input id="user" placeholder="Username" autocomplete="username" aria-label="Username" required>
+      <input id="pass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password" required>
+      <p class="hint hidden" id="hint">Username: 3–20 letters, numbers or _. Password: 8+ characters with upper, lower and a number.</p>
+      <button type="submit" id="go">Log in</button>
+    </form>
+    <div id="authMsg" role="alert"></div>
   </div>
 </section>
 
-<section id="dashboard" class="hidden">
-  <div class="panel">
-    <div class="row">
-      <div>
-        <h2 id="welcomeName">User</h2>
-      </div>
-      <button class="secondary" onclick="logout()">Logout</button>
-    </div>
-    <p id="streamLabel"></p>
-    <div class="small">TODAY'S COMPLETION</div>
-    <div class="stat" id="progressCount">0 / 0</div>
-    <div class="small" style="margin-top:14px">CURRENT STREAK</div>
-    <div class="stat" id="streakCount">0 days</div>
-  </div>
-
-  <div id="taskArea" class="panel">
-    <h2>Academics</h2>
-    <div id="taskList"></div>
-    <input id="newTask" placeholder="Add a personal task">
-    <button class="secondary" onclick="addTask()">+ Add custom task</button>
-  </div>
+<section id="chat" class="hidden">
+  <header>
+    <div><div class="logo">INVICTUS</div><small>Signed in as <span id="me"></span></small></div>
+    <button class="ghost" id="logout">Log out</button>
+  </header>
+  <div id="list" aria-live="polite"></div>
+  <form id="composer">
+    <textarea id="msg" rows="1" maxlength="2000" placeholder="Message everyone…" aria-label="Message"></textarea>
+    <button type="submit">Send</button>
+  </form>
 </section>
-
-</main>
 
 <script>
-const SUPABASE_URL = "https://knxprrltvmsbegrejqgn.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_ZHB5pnHhS5XC5fzV2VPLbA_OmQwCJCT";
+const db = supabase.createClient(
+  "https://knxprrltvmsbegrejqgn.supabase.co",
+  "sb_publishable_ZHB5pnHhS5XC5fzV2VPLbA_OmQwCJCT"
+);
+const $ = id => document.getElementById(id);
+const SEL = "id,user_id,body,created_at,profiles(username)";
+let mode = "login", me = null, channel = null;
+const seen = new Set();
 
-const configured =
-  !SUPABASE_URL.startsWith("YOUR_") &&
-  !SUPABASE_ANON_KEY.startsWith("YOUR_");
-
-let db = null;
-let currentProfile = null;
-let tasks = [];
-let progress = [];
-
-if (configured) {
-  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+function setMode(m) {
+  mode = m;
+  $("tabLogin").classList.toggle("on", m === "login");
+  $("tabSignup").classList.toggle("on", m === "signup");
+  $("hint").classList.toggle("hidden", m !== "signup");
+  $("go").textContent = m === "login" ? "Log in" : "Create account";
+  $("pass").autocomplete = m === "login" ? "current-password" : "new-password";
+  $("authMsg").textContent = "";
 }
+$("tabLogin").onclick = () => setMode("login");
+$("tabSignup").onclick = () => setMode("signup");
 
-function showMessage(text) {
-  document.getElementById("authMessage").textContent = text;
-}
+$("authForm").onsubmit = async e => {
+  e.preventDefault();
+  const username = $("user").value.trim().toLowerCase();
+  const password = $("pass").value;
+  if (!/^[a-z0-9_]{3,20}$/.test(username))
+    return ($("authMsg").textContent = "Username: 3–20 letters, numbers or _.");
+  $("authMsg").textContent = "";
+  const email = username + "@invictus-chat.app"; // shortcut: usernames map to fake emails, swap for real email auth if you ever need password reset
+  const {error} = mode === "signup"
+    ? await db.auth.signUp({email, password, options: {data: {username}}})
+    : await db.auth.signInWithPassword({email, password});
+  if (error) $("authMsg").textContent = mode === "signup"
+    ? "Couldn't sign up. Username may be taken, or the password is too weak."
+    : "Wrong username or password.";
+};
 
-function showTab(tab) {
-  document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
-  document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
-  document.getElementById("loginTab").classList.toggle("secondary", tab !== "login");
-  document.getElementById("registerTab").classList.toggle("secondary", tab !== "register");
-  showMessage("");
-}
+// setTimeout: supabase calls inside this callback can deadlock
+db.auth.onAuthStateChange((_e, s) => setTimeout(() => s ? start(s.user) : stop(), 0));
 
-function showScreen(id) {
-  ["auth","dashboard"].forEach(x =>
-    document.getElementById(x).classList.add("hidden")
-  );
-  document.getElementById(id).classList.remove("hidden");
-}
+async function start(user) {
+  if (me && me.id === user.id) return;
+  const {data, error} = await db.from("profiles").select("username").eq("id", user.id).single();
+  if (error) { $("authMsg").textContent = "Couldn't load your profile."; return; }
+  me = {id: user.id, username: data.username};
+  $("me").textContent = me.username;
+  $("auth").classList.add("hidden");
+  $("chat").classList.remove("hidden");
 
-async function register() {
-  if (!configured) return showMessage("Add your Supabase project URL and anon key first.");
-
-  const username = document.getElementById("regUsername").value.trim();
-  const password = document.getElementById("regPassword").value;
-  const passcode = document.getElementById("regPasscode").value;
-  const stream = document.getElementById("regStream").value;
-
-  showMessage("Creating your account...");
-
-  try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/register-user", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_ANON_KEY
-      },
-      body: JSON.stringify({username,password,passcode,stream})
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Registration failed.");
-    showMessage(result.message || "Account created. You can now log in.");
-    showTab("login");
-    document.getElementById("loginUsername").value = username;
-    document.getElementById("loginPassword").value = "";
-  } catch (e) {
-    showMessage(e.message);
-  }
-}
-
-async function login() {
-  if (!configured) return showMessage("Add your Supabase project URL and anon key first.");
-
-  const username = document.getElementById("loginUsername").value.trim();
-  const password = document.getElementById("loginPassword").value;
-  showMessage("Signing in...");
-
-  try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/username-login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_ANON_KEY
-      },
-      body: JSON.stringify({username,password})
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Login failed.");
-
-    const {error} = await db.auth.setSession({
-      access_token: result.access_token,
-      refresh_token: result.refresh_token
-    });
-    if (error) throw error;
-
-    await loadProfile();
-  } catch(e) {
-    showMessage(e.message);
-  }
-}
-
-async function loadProfile() {
-  const {data: authData, error: authError} = await db.auth.getUser();
-  if (authError || !authData.user) {
-    return showMessage("Could not verify your login session. Please sign in again.");
-  }
-
-  const {data,error} = await db.from("profiles")
-    .select("username,stream,role,status")
-    .eq("id", authData.user.id)
-    .single();
-
-  if (error) return showMessage("Could not load your profile.");
-  currentProfile = data;
-
-  if (data.status !== "approved") {
-    await logout();
-    return showMessage("This account is not active.");
-  }
-
-  document.getElementById("welcomeName").textContent = data.username;
-  document.getElementById("streamLabel").textContent =
-    data.stream === "PCM_CS" ? "PCM + Computer Science" : "PCM + Biology";
-
-  showScreen("dashboard");
-  await loadTasks();
-}
-
-async function loadTasks() {
-  const {data,error} = await db.from("tasks")
-    .select("*")
-    .eq("is_active",true)
-    .order("created_at");
-
-  if (error) {
-    document.getElementById("taskList").textContent = "Could not load tasks.";
-    return;
-  }
-  tasks = data || [];
-
-  const {data: authData} = await db.auth.getUser();
-  if (!authData.user) return;
-
-  const today = new Date().toLocaleDateString("en-CA");
-  const {data:records, error:progressError} = await db.from("daily_progress")
-    .select("*")
-    .eq("user_id", authData.user.id)
-    .eq("task_date",today);
-
-  if (progressError) {
-    document.getElementById("taskList").textContent = "Could not load daily progress.";
-    return;
-  }
-
-  progress = records || [];
-  renderTasks();
-  loadStreak(authData.user.id);
-}
-
-function renderTasks() {
-  const list = document.getElementById("taskList");
+  const {data: rows} = await db.from("messages").select(SEL)
+    .order("created_at", {ascending: false}).limit(100);
+  const list = $("list");
   list.innerHTML = "";
+  seen.clear();
+  if (!rows || !rows.length) list.innerHTML = '<div class="empty" id="empty">No messages yet. Say hi.</div>';
+  (rows || []).reverse().forEach(add);
 
-  tasks.forEach(task => {
-    const done = progress.some(p => p.task_id === task.id && p.completed);
-    const item = document.createElement("label");
-    item.className = "task";
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = done;
-    checkbox.addEventListener("change", () => toggleTask(task, checkbox.checked));
-
-    const name = document.createElement("span");
-    name.textContent = task.title;
-
-item.append(checkbox,name);
-    if (!task.is_core) {
-      const del = document.createElement("button");
-      del.className = "secondary";
-      del.style.cssText = "width:auto;margin:0;padding:6px 10px";
-      del.textContent = "Delete";
-      del.setAttribute("aria-label", "Delete task");
-      del.addEventListener("click", e => { e.preventDefault(); deleteTask(task); });
-      item.append(del);
-    }
-    list.append(item);
-  });
-
-  const completed = progress.filter(p => p.completed).length;
-  document.getElementById("progressCount").textContent =
-    completed + " / " + tasks.length;
+  channel = db.channel("room").on("postgres_changes",
+    {event: "INSERT", schema: "public", table: "messages"}, async p => {
+      if (seen.has(p.new.id)) return;
+      const {data: m} = await db.from("messages").select(SEL).eq("id", p.new.id).single();
+      if (m) add(m);
+    }).subscribe();
+  $("msg").focus();
 }
 
-async function toggleTask(task, completed) {
-  const today = new Date().toLocaleDateString("en-CA");
-  const {data:authData} = await db.auth.getUser();
-  if (!authData.user) return;
-
-  const userId = authData.user.id;
-
-  const {data:existing, error:lookupError} = await db.from("daily_progress")
-    .select("id")
-    .eq("user_id",userId)
-    .eq("task_id",task.id)
-    .eq("task_date",today)
-    .maybeSingle();
-
-  if (lookupError) {
-    alert("Could not check task status: " + lookupError.message);
-    return;
-  }
-
-  let result;
-  if (existing) {
-    result = await db.from("daily_progress")
-      .update({completed})
-      .eq("id",existing.id);
-  } else {
-    result = await db.from("daily_progress")
-      .insert({user_id:userId,task_id:task.id,task_date:today,completed});
-  }
-
-  if (result.error) {
-    alert("Could not update task: " + result.error.message);
-    return;
-  }
-  await loadTasks();
+function stop() {
+  if (channel) db.removeChannel(channel);
+  channel = null; me = null;
+  $("chat").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+  $("pass").value = "";
 }
 
-async function deleteTask(task) {
-  if (!confirm("Delete this task?")) return;
-  // soft delete keeps past progress rows valid
-  const {error} = await db.from("tasks").update({is_active:false}).eq("id",task.id);
-  if (error) return alert("Could not delete task: " + error.message);
-  await loadTasks();
+function add(m) {
+  if (seen.has(m.id)) return;
+  seen.add(m.id);
+  const list = $("list");
+  const empty = $("empty"); if (empty) empty.remove();
+  const mine = m.user_id === me.id;
+  const near = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
+
+  const el = document.createElement("div");
+  el.className = "msg" + (mine ? " mine" : "");
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  const name = document.createElement("b");
+  name.textContent = (m.profiles && m.profiles.username) || "unknown";
+  const time = new Date(m.created_at).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+  meta.append(name, " · " + time);
+  const body = document.createElement("div");
+  body.textContent = m.body;
+  el.append(meta, body);
+  list.append(el);
+  if (mine || near) list.scrollTop = list.scrollHeight;
 }
 
-// shortcut: reads the latest 1000 completed rows, so very long streaks cap out; move to a SQL view if that matters
-async function loadStreak(userId) {
-  const {data} = await db.from("daily_progress").select("task_date")
-    .eq("user_id",userId).eq("completed",true)
-    .order("task_date",{ascending:false}).limit(1000);
-  const days = new Set((data || []).map(r => r.task_date));
-  const d = new Date();
-  if (!days.has(d.toLocaleDateString("en-CA"))) d.setDate(d.getDate() - 1);
-  let n = 0;
-  while (days.has(d.toLocaleDateString("en-CA"))) { n++; d.setDate(d.getDate() - 1); }
-  document.getElementById("streakCount").textContent = n + (n === 1 ? " day" : " days");
-}
+$("composer").onsubmit = async e => {
+  e.preventDefault();
+  const input = $("msg"), body = input.value.trim();
+  if (!body) return;
+  input.value = "";
+  const {data, error} = await db.from("messages").insert({body}).select(SEL).single();
+  if (error) { input.value = body; alert("Message not sent. Try again."); return; }
+  add(data);
+};
+// Enter sends, Shift+Enter makes a new line
+$("msg").onkeydown = e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); }
+};
 
-async function addTask() {
-  const title = document.getElementById("newTask").value.trim();
-  if (!title) return;
-
-  const {data:authData} = await db.auth.getUser();
-  if (!authData.user) return alert("Please sign in again.");
-
-  const {error} = await db.from("tasks").insert({
-    owner_id:authData.user.id,
-    title,
-    category:"Academics",
-    subject:"Personal",
-    is_core:false,
-    stream_scope:currentProfile.stream,
-    is_active:true
-  });
-
-  if (error) return alert("Could not add task: " + error.message);
-  document.getElementById("newTask").value = "";
-  await loadTasks();
-}
-
-async function logout() {
-  if (db) await db.auth.signOut();
-  currentProfile = null;
-  showScreen("auth");
-  showTab("login");
-}
-
-if (!configured) {
-  showMessage("Setup needed: add your Supabase project URL and anon key in the code.");
-}
-if (db) db.auth.getSession().then(({data}) => { if (data.session) loadProfile(); });
+$("logout").onclick = () => db.auth.signOut();
 </script>
 </body>
 </html>
