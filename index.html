@@ -2,70 +2,92 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>INVICTUS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Invictus</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --bg:#0a0a0a; --panel:#141414; --line:#2a2618; --text:#f5efdc; --muted:#a69a6e;
-  --accent:#d4af37; --on-accent:#0a0a0a; --mine:#d4af37; --theirs:#1e1c14; --danger:#ff7a7a;
+  --bg:#fff; --panel:#f2f2f7; --surface:#fff; --field:rgba(118,118,128,.12);
+  --text:#1d1d1f; --secondary:#6e6e73; --line:rgba(60,60,67,.18);
+  --theirs:#e9e9eb; --fill:#0071e3; --fill-hover:#0077ed; --link:#0066cc; --danger:#d70015;
+  --seg-on:#fff; --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
+  --ease:cubic-bezier(.25,.1,.25,1);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000; --panel:#1c1c1e; --surface:#1c1c1e; --field:rgba(118,118,128,.24);
+    --text:#f5f5f7; --secondary:#a1a1a6; --line:rgba(255,255,255,.14);
+    --theirs:#2c2c2e; --link:#2997ff; --danger:#ff453a;
+    --seg-on:#636366; --shadow:none;
+  }
 }
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--text);
-  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
 .hidden{display:none!important}
 button,input,textarea{font:inherit;color:inherit}
-input,textarea{width:100%;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
-button{cursor:pointer;border:0;border-radius:10px;padding:12px 18px;background:var(--accent);color:var(--on-accent);font-weight:600}
-button:hover{filter:brightness(1.1)}
-button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
-button.ghost:hover{color:var(--accent);filter:none}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;border:0;transition:background-color .15s var(--ease),color .15s var(--ease),transform .15s var(--ease)}
+button:active{transform:scale(.98)}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+input,textarea{width:100%;background:var(--field);border:0;border-radius:12px}
+input::placeholder,textarea::placeholder{color:var(--secondary);opacity:1}
+input:focus-visible,textarea:focus-visible{outline-offset:-2px}
+.logo{font-weight:600;color:var(--text)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* auth */
-#auth{min-height:100%;display:grid;place-items:center;padding:24px}
-.card{width:min(100%,380px);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px 28px}
-.logo{font:700 30px/1 Georgia,"Times New Roman",serif;letter-spacing:.14em;text-align:center;color:var(--accent)}
-.tag{text-align:center;color:var(--muted);font-size:14px;margin:8px 0 24px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.tabs button{background:transparent;color:var(--muted);border:1px solid var(--line)}
-.tabs button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-#authForm input{margin-top:12px}
-#authForm button[type=submit]{width:100%;margin-top:16px}
-#authMsg{min-height:1.5em;margin-top:14px;font-size:14px;color:var(--danger);text-align:center}
-.hint{font-size:12px;color:var(--muted);margin:8px 2px 0}
+#auth{min-height:100%;display:grid;place-items:center;padding:24px;background:var(--panel)}
+.card{width:min(100%,380px);background:var(--surface);border-radius:20px;padding:32px 24px;box-shadow:var(--shadow)}
+.card .logo{font-size:32px;line-height:40px;letter-spacing:-.02em;text-align:center}
+.tag{margin:8px 0 24px;text-align:center;font-size:15px;color:var(--secondary)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:2px;margin-bottom:16px;background:var(--field);border-radius:10px}
+.tabs button{height:32px;border-radius:8px;background:none;font-size:14px;font-weight:500}
+.tabs button.on{background:var(--seg-on);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+#authForm{display:flex;flex-direction:column}
+#authForm input{height:44px;padding:0 16px}
+#user{border-radius:12px 12px 0 0}
+#pass{margin-top:1px;border-radius:0 0 12px 12px}
+.hint{margin:8px 16px 0;font-size:12px;line-height:16px;color:var(--secondary)}
+#go,#composer button{background:var(--fill);color:#fff}
+#go:hover,#composer button:hover{background:var(--fill-hover)}
+#go{height:44px;margin-top:16px;border-radius:12px;font-weight:500}
+#authMsg{min-height:20px;margin-top:16px;font-size:14px;line-height:20px;text-align:center;color:var(--danger)}
 
 /* chat */
-#chat{height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto;border-inline:1px solid var(--line)}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
-header .logo{font-size:20px}
-header small{display:block;color:var(--muted);font-size:12px;letter-spacing:0}
-header .right{display:flex;gap:8px}
-header button{padding:8px 14px}
-#members{padding:8px 18px;background:var(--panel);border-bottom:1px solid var(--line);max-height:40%;overflow-y:auto}
-.member{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0}
+#chat{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto;border-inline:1px solid var(--line)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+header .logo{font-size:17px;line-height:24px}
+header small{display:block;font-size:12px;line-height:16px;color:var(--secondary)}
+header .right{display:flex;gap:4px}
+button.ghost{padding:4px 8px;border-radius:8px;background:none;color:var(--link)}
+button.ghost:hover{background:var(--field)}
+#members{margin:12px 16px 0;padding:0 16px;max-height:40%;overflow-y:auto;background:var(--panel);border-radius:12px;font-size:15px}
+.member{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.member+.member{border-top:1px solid var(--line)}
 .member .banned{color:var(--danger)}
-.member button{padding:6px 12px}
-#list{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
-.empty{margin:auto;color:var(--muted);text-align:center}
-.msg{max-width:78%;padding:9px 13px;border-radius:16px;background:var(--theirs);border:1px solid var(--line);border-bottom-left-radius:4px;overflow-wrap:anywhere;white-space:pre-wrap}
-.msg.mine{align-self:flex-end;background:var(--mine);color:var(--on-accent);border-color:var(--mine);border-radius:16px;border-bottom-right-radius:4px}
-.meta{font-size:12px;color:var(--muted);margin-bottom:2px}
-.mine .meta{color:#0a0a0ab3}
-.meta b{color:var(--accent);font-weight:600}
-.mine .meta b{color:#0a0a0a}
-form#composer{display:flex;gap:10px;padding:12px 14px;background:var(--panel);border-top:1px solid var(--line)}
-#msg{resize:none;max-height:140px;margin:0}
-#composer button{align-self:flex-end}
+#list{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.empty{margin:auto;text-align:center;color:var(--secondary)}
+.msg{max-width:75%;display:flex;flex-direction:column;align-items:flex-start}
+.msg.mine{align-self:flex-end;align-items:flex-end}
+.meta{margin:0 0 2px 12px;font-size:12px;line-height:16px;color:var(--secondary)}
+.meta b{font-weight:500}
+.msg.mine .meta{display:none}
+.msg>div:last-child{padding:8px 12px;border-radius:18px;background:var(--theirs);line-height:22px;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.mine>div:last-child{background:var(--fill);color:#fff}
+form#composer{display:flex;align-items:flex-end;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#msg{padding:8px 16px;border:1px solid var(--line);border-radius:19px;background:var(--bg);line-height:20px;resize:none;max-height:140px}
+#composer button{flex:none;width:32px;height:32px;margin-bottom:3px;padding:0;border-radius:50%;display:grid;place-items:center}
+#composer svg{width:16px;height:16px}
 </style>
 </head>
 <body>
 
 <section id="auth">
   <div class="card">
-    <div class="logo">INVICTUS</div>
-    <p class="tag">One room. Everyone's in.</p>
+    <div class="logo">Invictus</div>
+    <p class="tag">One room, everyone's in</p>
     <div class="tabs">
       <button type="button" id="tabLogin" class="on">Log in</button>
       <button type="button" id="tabSignup">Sign up</button>
@@ -82,7 +104,7 @@ form#composer{display:flex;gap:10px;padding:12px 14px;background:var(--panel);bo
 
 <section id="chat" class="hidden">
   <header>
-    <div><div class="logo">INVICTUS</div><small>Signed in as <span id="me"></span></small></div>
+    <div><div class="logo">Invictus</div><small>Signed in as <span id="me"></span></small></div>
     <div class="right">
       <button class="ghost hidden" id="membersBtn">Members</button>
       <button class="ghost" id="logout">Log out</button>
@@ -91,8 +113,8 @@ form#composer{display:flex;gap:10px;padding:12px 14px;background:var(--panel);bo
   <div id="members" class="hidden"></div>
   <div id="list" aria-live="polite"></div>
   <form id="composer">
-    <textarea id="msg" rows="1" maxlength="2000" placeholder="Message everyone…" aria-label="Message"></textarea>
-    <button type="submit">Send</button>
+    <textarea id="msg" rows="1" maxlength="2000" placeholder="Message" aria-label="Message"></textarea>
+    <button type="submit" aria-label="Send"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
   </form>
 </section>
 
