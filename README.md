@@ -1,5 +1,3 @@
-# Invictus
-
 One room, everyone's in.
 
 A realtime group chat in a single HTML file. Pick a username, log in, and talk in one shared room. Built on Supabase, styled like Apple's Messages, and it follows your light or dark setting.
@@ -35,3 +33,4 @@ It talks to the Supabase project set in the `createClient(...)` call at the top 
 ## License
 
 [MIT](LICENSE)
+Made by IWD ft. Claude
